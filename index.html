@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bridge Health Monitoring System</title>
+
+  <!-- Chart.js CDN for plotting vibration data -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Google Fonts: Orbitron for futuristic headers, Rajdhani for body -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ========== ANIMATED BACKGROUND GRID ========== -->
+  <div class="bg-grid"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- ========== HEADER ========== -->
+  <header>
+    <div class="header-inner">
+      <div class="header-left">
+        <!-- Bridge SVG icon -->
+        <div class="logo-icon">
+          <svg viewBox="0 0 60 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="28" x2="60" y2="28" stroke="#00e5ff" stroke-width="2"/>
+            <line x1="10" y1="28" x2="20" y2="5" stroke="#00e5ff" stroke-width="1.5"/>
+            <line x1="30" y1="28" x2="30" y2="2" stroke="#00e5ff" stroke-width="1.5"/>
+            <line x1="50" y1="28" x2="40" y2="5" stroke="#00e5ff" stroke-width="1.5"/>
+            <line x1="20" y1="5" x2="30" y2="2" stroke="#00e5ff" stroke-width="1.5"/>
+            <line x1="40" y1="5" x2="30" y2="2" stroke="#00e5ff" stroke-width="1.5"/>
+            <line x1="20" y1="5" x2="40" y2="5" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3 2"/>
+            <line x1="10" y1="28" x2="10" y2="15" stroke="#00e5ff" stroke-width="1" opacity="0.5"/>
+            <line x1="50" y1="28" x2="50" y2="15" stroke="#00e5ff" stroke-width="1" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h1>Bridge Health Monitor</h1>
+          <p class="subtitle">Manual Simulation Mode</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <!-- System status indicator -->
+        <div class="status-badge" id="systemStatus">
+          <span class="pulse-dot"></span>
+          System Online 🟢
+        </div>
+        <div class="time-display" id="timeDisplay">--:--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main>
+
+    <!-- ===== ROW 1: INPUT + RESULT ===== -->
+    <div class="row-top">
+
+      <!-- INPUT CARD -->
+      <div class="card input-card">
+        <div class="card-header">
+          <span class="card-icon">📡</span>
+          <h2>Sensor Input</h2>
+          <span class="card-tag">ACCELEROMETER</span>
+        </div>
+
+        <!-- X Axis -->
+        <div class="input-group">
+          <label for="xInput">
+            <span class="axis-label x-axis">X</span> Axis
+            <span class="unit">m/s²</span>
+          </label>
+          <div class="slider-row">
+            <input type="range" id="xSlider" min="-30" max="30" value="0" step="0.1"/>
+            <input type="number" id="xInput" value="0" min="-30" max="30" step="0.1" placeholder="0"/>
+          </div>
+        </div>
+
+        <!-- Y Axis -->
+        <div class="input-group">
+          <label for="yInput">
+            <span class="axis-label y-axis">Y</span> Axis
+            <span class="unit">m/s²</span>
+          </label>
+          <div class="slider-row">
+            <input type="range" id="ySlider" min="-30" max="30" value="0" step="0.1"/>
+            <input type="number" id="yInput" value="0" min="-30" max="30" step="0.1" placeholder="0"/>
+          </div>
+        </div>
+
+        <!-- Z Axis -->
+        <div class="input-group">
+          <label for="zInput">
+            <span class="axis-label z-axis">Z</span> Axis
+            <span class="unit">m/s²</span>
+          </label>
+          <div class="slider-row">
+            <input type="range" id="zSlider" min="-30" max="30" value="0" step="0.1"/>
+            <input type="number" id="zInput" value="0" min="-30" max="30" step="0.1" placeholder="0"/>
+          </div>
+        </div>
+
+        <!-- Live preview of values -->
+        <div class="live-values">
+          <div class="live-val"><span class="lv-label x-axis">X</span><span id="liveX">0.0</span></div>
+          <div class="live-val"><span class="lv-label y-axis">Y</span><span id="liveY">0.0</span></div>
+          <div class="live-val"><span class="lv-label z-axis">Z</span><span id="liveZ">0.0</span></div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <button class="btn-analyze" id="analyzeBtn" onclick="analyzeData()">
+            <span>⚡ Analyze Data</span>
+          </button>
+          <button class="btn-reset" id="resetBtn" onclick="resetAll()">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULT CARD -->
+      <div class="card result-card" id="resultCard">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <h2>Analysis Result</h2>
+          <span class="card-tag">LIVE</span>
+        </div>
+
+        <!-- Big status display -->
+        <div class="status-display" id="statusDisplay">
+          <div class="status-icon" id="statusIcon">—</div>
+          <div class="status-text" id="statusText">Awaiting Input</div>
+          <div class="status-sub" id="statusSub">Submit sensor data to analyze</div>
+        </div>
+
+        <!-- Magnitude meter -->
+        <div class="magnitude-section">
+          <div class="mag-label">
+            <span>Magnitude</span>
+            <span class="mag-formula">√(X²+Y²+Z²)</span>
+          </div>
+          <div class="mag-value" id="magValue">0.00</div>
+          <div class="mag-bar-wrap">
+            <div class="mag-bar" id="magBar" style="width:0%"></div>
+            <div class="mag-thresholds">
+              <span style="left:0%">0</span>
+              <span style="left:33.3%">10</span>
+              <span style="left:66.6%">20</span>
+              <span style="right:0">30+</span>
+            </div>
+          </div>
+          <div class="mag-zones">
+            <span class="zone-normal">● Normal</span>
+            <span class="zone-moderate">● Moderate</span>
+            <span class="zone-risk">● Risk</span>
+          </div>
+        </div>
+
+        <!-- XYZ breakdown -->
+        <div class="axis-breakdown">
+          <div class="axis-item">
+            <span class="ax-lbl x-axis">X</span>
+            <div class="ax-bar-wrap"><div class="ax-bar x-bar" id="xBar"></div></div>
+            <span class="ax-val" id="dispX">0.0</span>
+          </div>
+          <div class="axis-item">
+            <span class="ax-lbl y-axis">Y</span>
+            <div class="ax-bar-wrap"><div class="ax-bar y-bar" id="yBar"></div></div>
+            <span class="ax-val" id="dispY">0.0</span>
+          </div>
+          <div class="axis-item">
+            <span class="ax-lbl z-axis">Z</span>
+            <div class="ax-bar-wrap"><div class="ax-bar z-bar" id="zBar"></div></div>
+            <span class="ax-val" id="dispZ">0.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROW 2: CHART ===== -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <span class="card-icon">📈</span>
+        <h2>Vibration Timeline</h2>
+        <span class="card-tag">X / Y / Z AXES</span>
+        <span class="readings-count" id="readingsCount">0 readings</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="vibrationChart"></canvas>
+      </div>
+    </div>
+
+    <!-- ===== ROW 3: DATA LOG TABLE ===== -->
+    <div class="card table-card">
+      <div class="card-header">
+        <span class="card-icon">🗃️</span>
+        <h2>Data Log</h2>
+        <span class="card-tag">LAST 5 READINGS</span>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th class="x-axis">X (m/s²)</th>
+              <th class="y-axis">Y (m/s²)</th>
+              <th class="z-axis">Z (m/s²)</th>
+              <th>Magnitude</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr class="empty-row">
+              <td colspan="7">No data yet. Submit a reading to begin.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <span>Bridge Health Monitoring System</span>
+    <span class="footer-dot">◆</span>
+    <span>College Project Demo – Manual Input Mode</span>
+    <span class="footer-dot">◆</span>
+    <span id="footerReadings">Total Readings: 0</span>
+  </footer>
+
+  <script src="script.js"></script>
+  <footer style="text-align:center;padding:20px;border-top:1px solid #ddd;">
+    Developed by <strong>Mohamed Aries</strong> (<a href="https://github.com/MohamedAries07" target="_blank">Github</a>) &amp; <strong>Saravana Kumar</strong> (<a href="https://github.com/ksaravana36197-spec" target="_blank">Github</a>)
+</footer>
+</body>
+</html>
